@@ -88,3 +88,73 @@ if (lightbox && triggers.length && typeof lightbox.showModal === 'function') {
     if (lastTrigger) lastTrigger.focus();
   });
 }
+
+// Auto-populated Instagram rolling filmstrip (stays hidden until data/instagram.json has posts)
+const instaSection = document.getElementById('instagram');
+const instaMarquee = document.getElementById('insta-marquee');
+const instaTrack = document.getElementById('insta-track');
+if (instaSection && instaMarquee && instaTrack) {
+  const buildCard = (post, isClone) => {
+    const link = document.createElement('a');
+    link.className = 'insta-card';
+    link.href = post.permalink;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    if (isClone) link.tabIndex = -1;
+
+    const img = document.createElement('img');
+    img.src = post.image;
+    img.alt = isClone ? '' : (post.caption || 'AnanyaKriti Instagram post');
+    img.loading = 'lazy';
+    link.appendChild(img);
+
+    if (String(post.media_type || '').toUpperCase() === 'VIDEO') {
+      const badge = document.createElement('span');
+      badge.className = 'insta-badge';
+      if (!isClone) badge.setAttribute('aria-label', 'Video post');
+      badge.textContent = '▶';
+      link.appendChild(badge);
+    }
+
+    if (post.caption) {
+      const overlay = document.createElement('div');
+      overlay.className = 'insta-overlay';
+      const cap = document.createElement('span');
+      cap.textContent = post.caption;
+      overlay.appendChild(cap);
+      link.appendChild(overlay);
+    }
+    return link;
+  };
+
+  fetch('data/instagram.json')
+    .then((res) => (res.ok ? res.json() : []))
+    .then((posts) => {
+      if (!Array.isArray(posts)) return;
+      const valid = posts.filter((p) => p && p.image && p.permalink);
+      if (!valid.length) return;
+
+      const primary = document.createElement('div');
+      primary.className = 'insta-group';
+      valid.forEach((post) => primary.appendChild(buildCard(post, false)));
+
+      // Duplicate track for seamless infinite marquee drift
+      const clone = document.createElement('div');
+      clone.className = 'insta-group';
+      clone.setAttribute('aria-hidden', 'true');
+      valid.forEach((post) => clone.appendChild(buildCard(post, true)));
+
+      instaTrack.appendChild(primary);
+      instaTrack.appendChild(clone);
+      instaTrack.style.setProperty('--insta-duration', `${Math.max(30, valid.length * 5.5)}s`);
+
+      // Pause gently while a visitor touches the filmstrip on mobile
+      instaMarquee.addEventListener('touchstart', () => instaMarquee.classList.add('is-paused'), { passive: true });
+      instaMarquee.addEventListener('touchend', () => setTimeout(() => instaMarquee.classList.remove('is-paused'), 1200), { passive: true });
+      instaMarquee.addEventListener('touchcancel', () => instaMarquee.classList.remove('is-paused'), { passive: true });
+
+      instaSection.hidden = false;
+      instaSection.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
+    })
+    .catch(() => {});
+}

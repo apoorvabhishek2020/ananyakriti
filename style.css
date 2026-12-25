@@ -147,8 +147,30 @@ h1 .line > span { display: block; animation: line-up 1.1s var(--ease) both; anim
 .light-link { display: inline-block; margin-top: 18px; color: #fff6e8; }
 .light-link:hover { color: #e6b759; }
 
+/* Instagram rolling filmstrip (shown automatically once data/instagram.json has posts) */
+.insta-feed { padding-block: 96px 76px; border-bottom: 1px solid var(--line); overflow: hidden; }
+.insta-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px 36px; flex-wrap: wrap; margin-bottom: 48px; }
+.insta-heading h2.maithili { margin-top: 18px; color: var(--wine); font-size: clamp(40px, 4.8vw, 68px); line-height: 1.25; letter-spacing: 0; }
+.insta-heading h2.maithili em { color: var(--red); font-style: normal; }
+.insta-gloss { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; color: var(--muted); font-family: var(--serif); font-size: clamp(16px, 1.4vw, 19px); font-style: italic; line-height: 1.4; }
+.insta-gloss span { display: inline-flex; align-items: center; gap: 10px; color: var(--red); font-family: var(--sans); font-size: 9.5px; font-style: normal; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.insta-gloss span::after { content: ""; width: 20px; height: 1px; background: var(--ochre); }
+.insta-marquee { width: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent); }
+.insta-track { display: flex; width: max-content; will-change: transform; animation: insta-drift var(--insta-duration, 52s) linear infinite; }
+.insta-marquee:hover .insta-track, .insta-marquee:focus-within .insta-track, .insta-marquee.is-paused .insta-track { animation-play-state: paused; }
+.insta-group { display: flex; gap: 22px; padding-right: 22px; flex-shrink: 0; }
+.insta-card { position: relative; display: block; width: clamp(230px, 21vw, 290px); aspect-ratio: 4 / 5; overflow: hidden; border-radius: 2px; background: #ead9c5; text-decoration: none; flex-shrink: 0; }
+.insta-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease); }
+.insta-card:hover img, .insta-card:focus-visible img { transform: scale(1.06); }
+.insta-card:focus-visible { outline: 2px solid var(--red); outline-offset: -3px; }
+.insta-badge { position: absolute; top: 12px; right: 12px; z-index: 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: rgba(53, 28, 26, .74); color: #fff8ee; font-size: 10px; line-height: 1; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.insta-overlay { position: absolute; inset: auto 0 0 0; padding: 48px 16px 16px; background: linear-gradient(to top, rgba(35, 17, 15, .86), rgba(35, 17, 15, 0)); color: #fff6e8; font-size: 12.5px; line-height: 1.5; opacity: 0; transform: translateY(6px); transition: opacity .35s var(--ease), transform .35s var(--ease); pointer-events: none; }
+.insta-overlay span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.insta-card:hover .insta-overlay, .insta-card:focus-visible .insta-overlay { opacity: 1; transform: none; }
+@keyframes insta-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
 /* Contact */
-.contact { padding-block: 140px; text-align: center; }
+.contact { padding-block: 88px 116px; text-align: center; }
 .contact .eyebrow { justify-content: center; }
 .contact-flower { display: inline-block; color: var(--ochre); font-size: 52px; line-height: 1; margin-bottom: 24px; animation: spin 40s linear infinite; }
 .contact h2 { margin-bottom: 24px; }
@@ -267,7 +289,14 @@ body:has(dialog.lightbox[open]) { overflow: hidden; }
   .story-image { min-height: 420px; }
   .story-image-note { left: 22px; bottom: 24px; }
   .story-copy { padding: 64px var(--gutter) 72px; }
-  .contact { padding-block: 96px; }
+  .insta-feed { padding-block: 64px 52px; }
+  .insta-heading { margin-bottom: 32px; }
+  .insta-gloss { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .insta-gloss span::after { display: none; }
+  .insta-group { gap: 14px; padding-right: 14px; }
+  .insta-card { width: 210px; }
+  .insta-marquee { -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent); }
+  .contact { padding-block: 60px 80px; }
   .contact h2.maithili { font-size: min(54px, 12.6vw); }
 
   .site-footer { padding: 56px 0 30px; }
@@ -281,4 +310,8 @@ body:has(dialog.lightbox[open]) { overflow: hidden; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   .js [data-reveal] { opacity: 1; transform: none; }
+  .insta-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; padding-inline: var(--gutter); }
+  .insta-track { animation: none; }
+  .insta-group[aria-hidden="true"] { display: none; }
+  .insta-group { padding-right: 0; }
 }

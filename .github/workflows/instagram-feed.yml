@@ -1,0 +1,44 @@
+name: Sync Instagram Feed
+
+on:
+  schedule:
+    # Runs twice a day (06:17 and 18:17 UTC) -> ~60 Behold requests/month (free tier allows 1,200)
+    - cron: '17 6,18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-feed
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch latest Instagram posts
+        env:
+          BEHOLD_FEED_URL: ${{ secrets.BEHOLD_FEED_URL }}
+          INSTAGRAM_LIMIT: '10'
+        run: python3 scripts/fetch_instagram.py
+
+      - name: Commit updated feed if changed
+        run: |
+          if git diff --quiet -- data/instagram.json images/instagram && [ -z "$(git ls-files --others --exclude-standard data/instagram.json images/instagram)" ]; then
+            echo "No Instagram changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/instagram.json images/instagram
+          git commit -m "chore: update Instagram feed"
+          git push
