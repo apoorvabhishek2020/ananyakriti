@@ -25,27 +25,33 @@
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/dm-serif-display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/dm-serif-display-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{if(localStorage.getItem('ak-theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');document.querySelector('meta[name="theme-color"]').content='#1a1210';}}catch(e){}</script>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="top-note">
-    <span>A LITTLE ART. A LOT OF HEART.</span>
-    <span class="top-note-star" aria-hidden="true">✳</span>
-    <span>MADE TO BE TREASURED.</span>
+  <div class="top-note" id="top-note">
+    <span id="top-note-left">A LITTLE ART. A LOT OF HEART.</span>
+    <span class="top-note-star" id="top-note-symbol" aria-hidden="true">✳</span>
+    <span id="top-note-right">MADE TO BE TREASURED.</span>
   </div>
 
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="AnanyaKriti home">
-        <img src="images/web/ananyakriti-logo.png" alt="AnanyaKriti — Creations rooted in culture" width="900" height="307">
+        <img class="logo-light" src="images/web/ananyakriti-logo.png" alt="AnanyaKriti — Creations rooted in culture" width="900" height="307">
+        <img class="logo-dark" src="images/web/ananyakriti-logo-cream.png" alt="AnanyaKriti — Creations rooted in culture" width="900" height="307">
       </a>
       <nav aria-label="Main navigation">
         <a href="#collection">The collection</a>
         <a href="#story">Our story</a>
         <a class="nav-contact" href="https://www.instagram.com/ananyabeingananya17/" target="_blank" rel="noopener noreferrer">Say hello <span aria-hidden="true">↗</span></a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        </button>
       </nav>
     </div>
   </header>

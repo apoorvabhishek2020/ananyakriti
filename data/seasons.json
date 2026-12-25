@@ -1,0 +1,79 @@
+[
+  {
+    "id": "christmas",
+    "start": "12-20",
+    "end": "12-26",
+    "bg": "#1e3b2f",
+    "color": "#f8f0e2",
+    "accent": "#dfb35e",
+    "left": "MERRY CHRISTMAS",
+    "symbol": "✦",
+    "right": "GIFT HAND-PAINTED ART THIS SEASON"
+  },
+  {
+    "id": "new-year",
+    "start": "12-27",
+    "end": "01-02",
+    "bg": "#4f1e1b",
+    "color": "#fff3dc",
+    "accent": "#e6b85c",
+    "left": "HAPPY NEW YEAR",
+    "symbol": "✳",
+    "right": "A LITTLE MORE COLOUR & SOUL"
+  },
+  {
+    "id": "holi",
+    "start": "2027-03-18",
+    "end": "2027-03-23",
+    "bg": "#6d2544",
+    "color": "#fff3e6",
+    "accent": "#f0c15a",
+    "left": "HAPPY HOLI",
+    "symbol": "✳",
+    "right": "CELEBRATE WITH HAND-PAINTED COLOUR"
+  },
+  {
+    "id": "jur-sital",
+    "start": "04-13",
+    "end": "04-15",
+    "bg": "#7c321e",
+    "color": "#fff5e4",
+    "accent": "#eab859",
+    "left": "जूड़ शीतल के शुभकामना",
+    "symbol": "✳",
+    "right": "CELEBRATING MAITHILI NEW YEAR"
+  },
+  {
+    "id": "rakhi",
+    "start": "2027-08-12",
+    "end": "2027-08-18",
+    "bg": "#682628",
+    "color": "#fff4e2",
+    "accent": "#e6b65a",
+    "left": "RAKSHA BANDHAN",
+    "symbol": "✦",
+    "right": "THOUGHTFUL HAND-PAINTED GIFTS"
+  },
+  {
+    "id": "diwali",
+    "start": "2027-10-23",
+    "end": "2027-10-31",
+    "bg": "#3c1f1a",
+    "color": "#fff4db",
+    "accent": "#ebb850",
+    "left": "SHUBH DEEPAWALI",
+    "symbol": "✦",
+    "right": "HAND-PAINTED ART FOR FESTIVE HOMES"
+  },
+  {
+    "id": "chhath",
+    "start": "2027-11-01",
+    "end": "2027-11-05",
+    "bg": "#733018",
+    "color": "#fff5e2",
+    "accent": "#f0be59",
+    "left": "छठ पूजा के शुभकामना",
+    "symbol": "✳",
+    "right": "ROOTED IN MITHILA TRADITION"
+  }
+]

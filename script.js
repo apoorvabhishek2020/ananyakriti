@@ -105,7 +105,10 @@ if (instaSection && instaMarquee && instaTrack) {
     const img = document.createElement('img');
     img.src = post.image;
     img.alt = isClone ? '' : (post.caption || 'AnanyaKriti Instagram post');
-    img.loading = 'lazy';
+    // Load eagerly (all thumbnails combined are ~280 KB) so scrolling never flashes blank boxes
+    img.loading = 'eager';
+    img.decoding = 'async';
+    img.draggable = false;
     link.appendChild(img);
 
     if (String(post.media_type || '').toUpperCase() === 'VIDEO') {
@@ -127,7 +130,7 @@ if (instaSection && instaMarquee && instaTrack) {
     return link;
   };
 
-  fetch('data/instagram.json')
+  fetch('data/instagram.json', { cache: 'no-cache' })
     .then((res) => (res.ok ? res.json() : []))
     .then((posts) => {
       if (!Array.isArray(posts)) return;
@@ -137,24 +140,258 @@ if (instaSection && instaMarquee && instaTrack) {
       const primary = document.createElement('div');
       primary.className = 'insta-group';
       valid.forEach((post) => primary.appendChild(buildCard(post, false)));
-
-      // Duplicate track for seamless infinite marquee drift
-      const clone = document.createElement('div');
-      clone.className = 'insta-group';
-      clone.setAttribute('aria-hidden', 'true');
-      valid.forEach((post) => clone.appendChild(buildCard(post, true)));
-
       instaTrack.appendChild(primary);
-      instaTrack.appendChild(clone);
-      instaTrack.style.setProperty('--insta-duration', `${Math.max(30, valid.length * 5.5)}s`);
 
-      // Pause gently while a visitor touches the filmstrip on mobile
-      instaMarquee.addEventListener('touchstart', () => instaMarquee.classList.add('is-paused'), { passive: true });
-      instaMarquee.addEventListener('touchend', () => setTimeout(() => instaMarquee.classList.remove('is-paused'), 1200), { passive: true });
-      instaMarquee.addEventListener('touchcancel', () => instaMarquee.classList.remove('is-paused'), { passive: true });
+      const addClone = () => {
+        const clone = document.createElement('div');
+        clone.className = 'insta-group';
+        clone.setAttribute('aria-hidden', 'true');
+        valid.forEach((post) => clone.appendChild(buildCard(post, true)));
+        instaTrack.appendChild(clone);
+      };
+
+      // Always keep at least 2 groups, and add extra clones on wide screens / few posts
+      // so the right edge never runs out of cards or stops at maxScrollLeft
+      const ensureEnoughClones = () => {
+        const singleW = primary.getBoundingClientRect().width;
+        if (singleW <= 0) return;
+        const targetTotal = Math.max(singleW * 2, instaMarquee.clientWidth + singleW * 2);
+        const neededGroups = Math.max(2, Math.ceil(targetTotal / singleW));
+        while (instaTrack.children.length < neededGroups) {
+          addClone();
+        }
+      };
 
       instaSection.hidden = false;
       instaSection.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
+      ensureEnoughClones();
+      window.addEventListener('resize', ensureEnoughClones, { passive: true });
+
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let isHovered = false;
+      let isHolding = false;
+      let isDragging = false;
+      let dragMoved = false;
+      let dragStartX = 0;
+      let dragStartScroll = 0;
+      let heldCard = null;
+      let resumeTimer = null;
+      let pausedUntil = 0;
+      let lastTime = 0;
+      let pos = 0;
+      let programmaticScroll = false;
+      const SPEED_PX_PER_SEC = 38;
+
+      const getLoopWidth = () => primary.getBoundingClientRect().width;
+      const normalize = (value, w) => (w > 0 ? ((value % w) + w) % w : 0);
+      const pauseTemporarily = (ms = 1600) => {
+        pausedUntil = Math.max(pausedUntil, performance.now() + ms);
+        if (resumeTimer) clearTimeout(resumeTimer);
+        resumeTimer = setTimeout(() => {
+          pos = instaMarquee.scrollLeft;
+          lastTime = 0;
+        }, ms);
+      };
+      const clearHeld = () => {
+        isHolding = false;
+        if (heldCard) {
+          heldCard.classList.remove('is-held');
+          heldCard = null;
+        }
+      };
+
+      // Hover pauses gently on desktop so visitors can watch/read a card
+      instaMarquee.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') isHovered = true;
+      });
+      instaMarquee.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'mouse') {
+          isHovered = false;
+          if (isDragging) {
+            isDragging = false;
+            instaMarquee.classList.remove('is-dragging');
+            pauseTemporarily(1200);
+          }
+        }
+      });
+
+      // Mouse drag to scrub fast across the filmstrip
+      instaMarquee.addEventListener('pointerdown', (e) => {
+        const card = e.target.closest('.insta-card');
+        if (e.pointerType === 'mouse' && e.button === 0) {
+          isDragging = true;
+          dragMoved = false;
+          dragStartX = e.clientX;
+          const w = getLoopWidth();
+          dragStartScroll = normalize(instaMarquee.scrollLeft, w);
+          instaMarquee.scrollLeft = dragStartScroll;
+          pos = dragStartScroll;
+          instaMarquee.classList.add('is-dragging');
+        } else if (e.pointerType !== 'mouse') {
+          // Touch hold pauses immediately and reveals caption cleanly
+          isHolding = true;
+          if (card) {
+            heldCard = card;
+            heldCard.classList.add('is-held');
+          }
+          pauseTemporarily(1500);
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 6) dragMoved = true;
+        const w = getLoopWidth();
+        let next = dragStartScroll - dx;
+        if (w > 0) {
+          next = normalize(next, w);
+          dragStartScroll = next + dx;
+        }
+        programmaticScroll = true;
+        instaMarquee.scrollLeft = next;
+        pos = next;
+        programmaticScroll = false;
+      });
+
+      const endPointer = () => {
+        if (isDragging) {
+          isDragging = false;
+          instaMarquee.classList.remove('is-dragging');
+          pauseTemporarily(1400);
+        }
+        if (isHolding) {
+          clearHeld();
+          pauseTemporarily(1500);
+        }
+      };
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
+
+      // Prevent opening Instagram when the user just finished dragging the strip
+      instaMarquee.addEventListener('click', (e) => {
+        if (dragMoved) {
+          e.preventDefault();
+          e.stopPropagation();
+          dragMoved = false;
+        }
+      }, true);
+
+      // Trackpad / wheel / touch swipe wraps seamlessly in both directions and pauses briefly
+      instaMarquee.addEventListener('wheel', () => pauseTemporarily(1600), { passive: true });
+      instaMarquee.addEventListener('scroll', () => {
+        if (programmaticScroll) return;
+        const w = getLoopWidth();
+        if (w <= 0) return;
+        const cur = instaMarquee.scrollLeft;
+        const wrapped = normalize(cur, w);
+        if (Math.abs(cur - wrapped) > 0.5) {
+          programmaticScroll = true;
+          instaMarquee.scrollLeft = wrapped;
+          programmaticScroll = false;
+        }
+        pos = wrapped;
+      }, { passive: true });
+
+      // Clear any lingering focus/hold state when returning from Instagram (fixes dark-box flash)
+      const resetInteraction = () => {
+        clearHeld();
+        isHovered = false;
+        isDragging = false;
+        dragMoved = false;
+        instaMarquee.classList.remove('is-dragging');
+        if (document.activeElement && instaMarquee.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+        lastTime = 0;
+      };
+      window.addEventListener('pageshow', resetInteraction);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) resetInteraction();
+      });
+
+      if (!prefersReduced) {
+        const tick = (now) => {
+          if (!lastTime) lastTime = now;
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+          const focusPaused = instaMarquee.contains(document.activeElement);
+          if (!document.hidden && !isHovered && !isHolding && !isDragging && !focusPaused && now >= pausedUntil) {
+            const w = getLoopWidth();
+            if (w > 0) {
+              ensureEnoughClones();
+              pos = normalize(pos + SPEED_PX_PER_SEC * dt, w);
+              programmaticScroll = true;
+              instaMarquee.scrollLeft = pos;
+              programmaticScroll = false;
+            }
+          }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    })
+    .catch(() => {});
+}
+
+// Warm gallery dark mode toggle (light remains default for first-time visitors)
+const themeToggle = document.getElementById('theme-toggle');
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const applyTheme = (theme) => {
+  const isDark = theme === 'dark';
+  if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+  else document.documentElement.removeAttribute('data-theme');
+  if (themeMeta) themeMeta.content = isDark ? '#1a1210' : '#f8f2e7';
+  if (themeToggle) {
+    const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+    themeToggle.setAttribute('aria-label', label);
+    themeToggle.setAttribute('title', label);
+    themeToggle.setAttribute('aria-pressed', String(isDark));
+  }
+};
+if (themeToggle) {
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  themeToggle.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('ak-theme', next); } catch {}
+  });
+}
+
+// Date-scheduled seasonal ribbon (tasteful swap of the existing top bar only)
+const topNote = document.getElementById('top-note');
+if (topNote) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const inRange = (now, start, end) => {
+    const isFull = start.length === 10;
+    const key = isFull
+      ? `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+      : `${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    return start <= end ? (key >= start && key <= end) : (key >= start || key <= end);
+  };
+  const forcedSeason = new URLSearchParams(window.location.search).get('season');
+
+  fetch('data/seasons.json')
+    .then((res) => (res.ok ? res.json() : []))
+    .then((seasons) => {
+      if (!Array.isArray(seasons)) return;
+      const now = new Date();
+      const match = forcedSeason
+        ? seasons.find((s) => s && s.id === forcedSeason)
+        : seasons.find((s) => s && s.start && s.end && inRange(now, s.start, s.end));
+      if (!match) return;
+      const left = document.getElementById('top-note-left');
+      const sym = document.getElementById('top-note-symbol');
+      const right = document.getElementById('top-note-right');
+      if (match.bg) topNote.style.setProperty('--banner-bg', match.bg);
+      if (match.color) topNote.style.setProperty('--banner-color', match.color);
+      if (match.accent) topNote.style.setProperty('--banner-accent', match.accent);
+      if (left && match.left) left.textContent = match.left;
+      if (sym && match.symbol) sym.textContent = match.symbol;
+      if (right && match.right) right.textContent = match.right;
+      if (match.id === 'jur-sital' || match.id === 'chhath') {
+        if (left) left.setAttribute('lang', 'mai');
+      }
     })
     .catch(() => {});
 }
