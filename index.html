@@ -6,6 +6,25 @@
   <meta name="description" content="AnanyaKriti creates hand-painted art, décor and wearables — from Madhubani paintings to painted totes, planters and kurtas. Rooted in Madhubani, Bihar.">
   <meta name="theme-color" content="#f8f2e7">
   <title>AnanyaKriti | Hand-Painted Folk Art, Décor &amp; Wearables</title>
+  <link rel="canonical" href="https://ananyakriti.art/">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AnanyaKriti">
+  <meta property="og:title" content="AnanyaKriti | Hand-Painted Folk Art, Décor &amp; Wearables">
+  <meta property="og:description" content="Hand-painted Madhubani art, décor and wearables — from Mithila paintings to painted totes, planters and kurtas. Rooted in Madhubani, Bihar.">
+  <meta property="og:url" content="https://ananyakriti.art/">
+  <meta property="og:image" content="https://ananyakriti.art/images/web/madhubani-ram-sita-painting.jpeg">
+  <meta property="og:image:alt" content="Kohbar, a hand-painted Mithila wedding painting by AnanyaKriti">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="1150">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AnanyaKriti | Hand-Painted Folk Art, Décor &amp; Wearables">
+  <meta name="twitter:description" content="Hand-painted Madhubani art, décor and wearables rooted in Madhubani, Bihar.">
+  <meta name="twitter:image" content="https://ananyakriti.art/images/web/madhubani-ram-sita-painting.jpeg">
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/dm-serif-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/dm-serif-display-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -52,9 +71,10 @@
       </div>
 
       <figure class="hero-art">
-        <div class="hero-frame">
+        <button class="hero-frame artwork-trigger" type="button" data-title="The Desi Diva tote" data-kicker="In the spotlight" aria-label="View larger image: The Desi Diva tote">
           <img src="images/web/desi-diva-tote-on-tree.jpeg" alt="Hand-painted Desi Diva tote bag hanging from a tree" width="1054" height="1400" fetchpriority="high">
-        </div>
+          <span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+        </button>
         <div class="hero-badge" aria-hidden="true">
           <svg viewBox="0 0 120 120">
             <defs><path id="badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
@@ -82,9 +102,10 @@
       </div>
 
       <article class="featured">
-        <div class="featured-image" data-reveal>
+        <button class="featured-image artwork-trigger" type="button" data-reveal data-title="Kohbar" data-kicker="Mithila · Madhubani painting" aria-label="View larger image: Kohbar">
           <img src="images/web/madhubani-ram-sita-painting.jpeg" alt="Kohbar, a Mithila wedding painting, with lotus flowers, fish, birds, sun and moon, and a Hindi inscription reading Ram and Sita" width="1600" height="1150" loading="lazy">
-        </div>
+          <span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+        </button>
         <div class="featured-copy" data-reveal style="--d:.15s">
           <p class="featured-index">01 — Featured</p>
           <p class="card-kicker">MITHILA · MADHUBANI PAINTING</p>
@@ -100,19 +121,31 @@
 
       <div class="gallery">
         <article class="art-card" data-reveal>
-          <div class="art-image"><img src="images/web/desi-diva-tote-on-grass.jpeg" alt="White tote with a hand-painted Desi Diva portrait and colourful motifs" width="1054" height="1400" loading="lazy"></div>
+          <button class="art-image artwork-trigger" type="button" data-title="The Desi Diva tote" data-kicker="Art you can carry" aria-label="View larger image: The Desi Diva tote">
+            <img src="images/web/desi-diva-tote-on-grass.jpeg" alt="White tote with a hand-painted Desi Diva portrait and colourful motifs" width="1054" height="1400" loading="lazy">
+            <span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          </button>
           <div class="card-caption"><span class="card-no">02</span><div><p class="card-kicker">ART YOU CAN CARRY</p><h3>The Desi Diva tote</h3></div></div>
         </article>
         <article class="art-card" data-reveal style="--d:.1s">
-          <div class="art-image"><img src="images/web/hand-painted-yellow-planters.jpeg" alt="Two bright yellow hand-painted planters with floral and folk designs" width="1080" height="1168" loading="lazy"></div>
+          <button class="art-image artwork-trigger" type="button" data-title="Colourful planters" data-kicker="For happy little corners" aria-label="View larger image: Colourful planters">
+            <img src="images/web/hand-painted-yellow-planters.jpeg" alt="Two bright yellow hand-painted planters with floral and folk designs" width="1080" height="1168" loading="lazy">
+            <span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          </button>
           <div class="card-caption"><span class="card-no">03</span><div><p class="card-kicker">FOR HAPPY LITTLE CORNERS</p><h3>Colourful planters</h3></div></div>
         </article>
         <article class="art-card" data-reveal style="--d:.2s">
-          <div class="art-image image-kurta"><img src="images/web/folk-bird-pink-kurta.jpeg" alt="Pink kurta with a colourful hand-painted bird and leafy branches" width="675" height="1500" loading="lazy"></div>
+          <button class="art-image image-kurta artwork-trigger" type="button" data-title="Art on fabric" data-kicker="Wear your colour" aria-label="View larger image: Art on fabric">
+            <img src="images/web/folk-bird-pink-kurta.jpeg" alt="Pink kurta with a colourful hand-painted bird and leafy branches" width="675" height="1500" loading="lazy">
+            <span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          </button>
           <div class="card-caption"><span class="card-no">04</span><div><p class="card-kicker">WEAR YOUR COLOUR</p><h3>Art on fabric</h3></div></div>
         </article>
         <article class="art-card" data-reveal style="--d:.3s">
-          <div class="art-image image-wall"><img src="images/web/cow-wall-hanging.jpeg" alt="Hand-painted cow wall hanging with a yellow centre and red border" width="658" height="977" loading="lazy"></div>
+          <button class="art-image image-wall artwork-trigger" type="button" data-title="Little pieces of joy" data-kicker="A touch of tradition" aria-label="View larger image: Little pieces of joy">
+            <img src="images/web/cow-wall-hanging.jpeg" alt="Hand-painted cow wall hanging with a yellow centre and red border" width="658" height="652" loading="lazy">
+            <span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          </button>
           <div class="card-caption"><span class="card-no">05</span><div><p class="card-kicker">A TOUCH OF TRADITION</p><h3>Little pieces of joy</h3></div></div>
         </article>
       </div>
@@ -168,5 +201,29 @@
       </div>
     </div>
   </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Artwork preview">
+    <div class="lightbox-shell">
+      <div class="lightbox-top">
+        <span class="lightbox-counter" id="lightbox-counter" aria-live="polite"></span>
+        <button class="lightbox-btn lightbox-close" type="button" id="lightbox-close" aria-label="Close preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="lightbox-stage">
+        <button class="lightbox-btn lightbox-nav lightbox-prev" type="button" id="lightbox-prev" aria-label="Previous artwork">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <img class="lightbox-img" id="lightbox-img" src="" alt="">
+        <button class="lightbox-btn lightbox-nav lightbox-next" type="button" id="lightbox-next" aria-label="Next artwork">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="lightbox-caption">
+        <p class="lightbox-kicker" id="lightbox-kicker"></p>
+        <p class="lightbox-title" id="lightbox-title"></p>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

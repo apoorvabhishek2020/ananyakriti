@@ -14,8 +14,77 @@ if ('IntersectionObserver' in window) {
         observer.unobserve(entry.target);
       }
     });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  }, { rootMargin: '0px 0px -4% 0px', threshold: 0.05 });
   revealItems.forEach((item) => observer.observe(item));
 } else {
   revealItems.forEach((item) => item.classList.add('is-visible'));
+}
+
+const triggers = Array.from(document.querySelectorAll('.artwork-trigger'));
+const lightbox = document.getElementById('lightbox');
+if (lightbox && triggers.length && typeof lightbox.showModal === 'function') {
+  const lbImg = document.getElementById('lightbox-img');
+  const lbTitle = document.getElementById('lightbox-title');
+  const lbKicker = document.getElementById('lightbox-kicker');
+  const lbCounter = document.getElementById('lightbox-counter');
+  const lbClose = document.getElementById('lightbox-close');
+  const lbPrev = document.getElementById('lightbox-prev');
+  const lbNext = document.getElementById('lightbox-next');
+  let activeIndex = 0;
+  let lastTrigger = null;
+  let touchStartX = null;
+
+  const renderSlide = (index) => {
+    activeIndex = (index + triggers.length) % triggers.length;
+    const trigger = triggers[activeIndex];
+    const img = trigger.querySelector('img');
+    lbImg.style.animation = 'none';
+    lbImg.offsetHeight;
+    lbImg.style.animation = '';
+    lbImg.src = img.currentSrc || img.src;
+    lbImg.alt = img.alt;
+    lbTitle.textContent = trigger.dataset.title || '';
+    lbKicker.textContent = trigger.dataset.kicker || '';
+    lbCounter.textContent = `${activeIndex + 1} / ${triggers.length}`;
+  };
+
+  const openLightbox = (index, trigger) => {
+    lastTrigger = trigger;
+    renderSlide(index);
+    lightbox.showModal();
+  };
+
+  triggers.forEach((trigger, index) => {
+    trigger.addEventListener('click', () => openLightbox(index, trigger));
+  });
+
+  lbClose.addEventListener('click', () => lightbox.close());
+  lbPrev.addEventListener('click', () => renderSlide(activeIndex - 1));
+  lbNext.addEventListener('click', () => renderSlide(activeIndex + 1));
+
+  lightbox.addEventListener('click', (event) => {
+    if (event.target === lightbox || event.target.classList.contains('lightbox-shell') || event.target.classList.contains('lightbox-stage')) {
+      lightbox.close();
+    }
+  });
+
+  lightbox.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') renderSlide(activeIndex - 1);
+    else if (event.key === 'ArrowRight') renderSlide(activeIndex + 1);
+  });
+
+  lightbox.addEventListener('touchstart', (event) => {
+    touchStartX = event.changedTouches[0]?.clientX ?? null;
+  }, { passive: true });
+
+  lightbox.addEventListener('touchend', (event) => {
+    if (touchStartX === null) return;
+    const deltaX = (event.changedTouches[0]?.clientX ?? touchStartX) - touchStartX;
+    if (Math.abs(deltaX) > 48) renderSlide(activeIndex + (deltaX < 0 ? 1 : -1));
+    touchStartX = null;
+  }, { passive: true });
+
+  lightbox.addEventListener('close', () => {
+    if (lastTrigger) lastTrigger.focus();
+  });
 }
