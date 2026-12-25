@@ -1,7 +1,18 @@
 document.documentElement.classList.add('js');
 
 const header = document.querySelector('.site-header');
-const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 40);
+let isHeaderScrolled = false;
+const onScroll = () => {
+  const y = window.scrollY;
+  // Hysteresis gap prevents rapid toggling / vibration around the scroll threshold
+  if (!isHeaderScrolled && y > 64) {
+    isHeaderScrolled = true;
+    header.classList.add('is-scrolled');
+  } else if (isHeaderScrolled && y < 20) {
+    isHeaderScrolled = false;
+    header.classList.remove('is-scrolled');
+  }
+};
 window.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
